@@ -1,0 +1,9 @@
+# Function-to-value bindings for the checkout chart; format as in
+# ../meridian-service/bindings.yaml.
+bindings:
+  - {function: set-replicas, key: replicaCount, as: int}
+  - {function: set-env-var, args: ["*", "LOG_LEVEL"], key: logLevel}
+  - {function: set-env-var, args: ["*", "AWS_REGION"], key: global.region}
+  - {function: set-string-path, args: ["rds.aws.upbound.io/v1beta2/Instance", "spec.forProvider.instanceClass"], key: database.instanceClass}
+  - {function: set-string-path, args: ["rds.aws.upbound.io/v1beta2/Instance", "spec.forProvider.region"], key: global.region}
+  - {function: set-image-reference, key: image.tag, as: image-tag}

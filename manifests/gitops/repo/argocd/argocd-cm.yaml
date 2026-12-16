@@ -1,0 +1,10 @@
+# The build options every Application in this repo needs: Helm charts are
+# rendered through Kustomize, and a cluster directory reads its chart and
+# values from elsewhere in the repo.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  kustomize.buildOptions: --enable-helm --load-restrictor LoadRestrictionsNone

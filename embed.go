@@ -10,5 +10,5 @@ import "embed"
 // package directory and the directories are kept at the root so they read as
 // content, not code.
 //
-//go:embed scenarios manifests
+//go:embed scenarios all:manifests
 var assets embed.FS

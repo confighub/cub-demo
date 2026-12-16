@@ -12,6 +12,6 @@ spec:
     forceDestroy: false
     tags:
       component: "{{.Component}}"
-      managed-by: confighub
+      managed-by: platform-team
   providerConfigRef:
     name: aws-default

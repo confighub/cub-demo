@@ -44,3 +44,20 @@ perClass:
     - {function: set-string-path, args: ["rds.aws.upbound.io/v1beta2/Instance", "spec.forProvider.instanceClass", "{{.Class.DBClass}}"], where: "Slug = 'catalog-db'"}
 perRegion:
   - {function: set-env-var, args: ["*", "AWS_REGION", "{{.Region.ProviderRegion}}"], where: "Slug = 'api'"}
+# How the component appears in the GitOps rendition (cub demo gitops export):
+# a release of the platform's shared chart. The team pinned the issuer in its
+# own values when it onboarded, so the same fact is written twice.
+gitops:
+  chart: meridian-service
+  values:
+    name: catalog-api
+    component: api
+    image: {repository: 'registry.{{.Scenario.Domain}}/catalog-api/api', tag: '{{.Values.version}}'}
+    ingress: {host: 'api.{{.Scenario.Domain}}', clusterIssuer: letsencrypt}
+    config:
+      SEARCH_URL: http://search-api.search.svc
+      CACHE_TTL_SECONDS: "300"
+      IMAGE_BASE: 'https://cdn.{{.Scenario.Domain}}/products'
+    database: {enabled: true, name: catalog-db, kmsKeyId: 'alias/{{.Scenario.Name}}-rds'}
+  notes:
+    us-east-prod1: "raise the memory limit to 2Gi: OOMKilled under peak traffic (INC-2311)"

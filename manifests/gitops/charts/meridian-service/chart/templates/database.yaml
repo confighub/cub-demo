@@ -1,0 +1,34 @@
+{{- if .Values.database.enabled }}
+# Provisioned by the platform's Crossplane management cluster, which watches
+# every workload cluster for these.
+apiVersion: rds.aws.upbound.io/v1beta2
+kind: Instance
+metadata:
+  name: {{ .Values.database.name }}
+  labels:
+    app.kubernetes.io/part-of: {{ .Values.name }}
+spec:
+  forProvider:
+    region: {{ .Values.global.region }}
+    engine: postgres
+    engineVersion: {{ .Values.database.engineVersion | quote }}
+    instanceClass: {{ .Values.database.instanceClass }}
+    allocatedStorage: {{ .Values.database.allocatedStorage }}
+    storageType: gp3
+    storageEncrypted: true
+    multiAz: {{ .Values.database.multiAz }}
+    dbName: {{ .Values.name }}
+    username: {{ .Values.name }}
+    autoGeneratePassword: true
+    masterUserSecretKmsKeyId: {{ .Values.database.kmsKeyId }}
+    backupRetentionPeriod: 7
+    skipFinalSnapshot: false
+    tags:
+      component: {{ .Values.name }}
+      managed-by: platform-team
+  providerConfigRef:
+    name: aws-default
+  writeConnectionSecretToRef:
+    name: {{ .Values.database.name }}-conn
+    namespace: {{ .Release.Namespace }}
+{{- end }}

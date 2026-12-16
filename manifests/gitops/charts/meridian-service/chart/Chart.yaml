@@ -1,0 +1,9 @@
+apiVersion: v2
+name: meridian-service
+description: The platform team's chart for a stateless HTTP service with an Ingress, a ConfigMap and an optional managed PostgreSQL instance. App teams keep values files only.
+type: application
+version: 1.9.3
+appVersion: "n/a"
+maintainers:
+  - name: platform-team
+    email: platform-team@meridian.example

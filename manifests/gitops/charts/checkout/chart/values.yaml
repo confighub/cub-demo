@@ -1,0 +1,30 @@
+global:
+  region: us-east-1
+
+image:
+  registry: registry.meridian.example/checkout
+  tag: 4.1.0
+
+replicaCount: 1
+logLevel: debug
+
+api:
+  port: 8080
+worker:
+  port: 9090
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+ingress:
+  host: checkout.meridian.example
+  # issuer: left to the template default
+
+database:
+  name: checkout-db
+  instanceClass: db.t3.micro
+  kmsKeyId: alias/meridian-rds

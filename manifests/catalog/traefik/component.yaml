@@ -20,3 +20,6 @@ perClass:
   prod:
     - {function: set-replicas, args: ["{{.Class.Replicas}}"], where: "Slug = 'controller'"}
     - {function: set-env-var, args: ["*", "TRAEFIK_LOG_LEVEL", "{{.Class.LogLevel}}"], where: "Slug = 'controller'"}
+# In the GitOps rendition (cub demo gitops export) the platform stack is a
+# Kustomize base of these manifests with one overlay per class.
+gitops: {kustomize: true}

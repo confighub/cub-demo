@@ -1,0 +1,6 @@
+apiVersion: v2
+name: checkout
+description: Checkout API and order worker (payments-core). Not on meridian-service; the worker has no ingress and the chart predates it.
+type: application
+version: 0.7.2
+appVersion: "4.1.0"

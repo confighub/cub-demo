@@ -334,6 +334,9 @@ type GitopsSpec struct {
 	// Kustomize renders the component as a Kustomize base of its manifests,
 	// with one overlay per class.
 	Kustomize bool `yaml:"kustomize"`
+	// Notes explain a cluster's perVariant override in the export: the
+	// commit message that introduces it and a comment beside the patch.
+	Notes map[string]string `yaml:"notes"`
 }
 
 // UnitSpec is one unit of a component.

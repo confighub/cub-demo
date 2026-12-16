@@ -1,3 +1,4 @@
+| 12 | `cub demo gitops export` and `verify`: the scenario as the GitOps repository a platform team keeps today (Helm charts, Kustomize overlays, Argo CD ApplicationSet, synthesized history), every cluster directory rendering to its deployment space's units; `gitops:` in component.yaml, chart content under `manifests/gitops` | a before-and-after for customers: `cub demo gitops export starter <dir>` then `verify` reports 29 of 29 directories the same | 11 | **done** 2026-12-16 (branch `gitops-export`); design in `gitops-export.md` |
 # Roadmap
 
 Milestones are independently mergeable and each leaves something visible in a ConfigHub org.

@@ -30,7 +30,8 @@ current data model on the next `cub demo up`.
 `cub demo` acts as the **active cub context** — check `cub context get` first, and use a
 dedicated org: the default scenario creates ~1,200 spaces and ~4,300 units, far beyond the
 default entity quotas (the tool reports a quota error clearly and does not shrink the demo).
-Ask ConfigHub to raise the org's quotas before the first full-scale run — roughly Space 2500,
+Ask ConfigHub to raise the org's quotas before the first full-scale run cub demo gitops export | verify  # the same fleet as a GitOps repository, and the proof it is the same (see below)
+— roughly Space 2500,
 Unit 10000, Link 10000 for the default scenario; on a self-hosted server, that is
 `confighub admin quota set --slug <org> --entity-type Space --max 2500` and the same for
 `Unit` and `Link`.
@@ -90,12 +91,25 @@ embedded copies.
 Scenario names are org-global: two scenarios must not share cluster or component names, and the
 seeder refuses to adopt spaces owned by another scenario.
 
+## The same fleet as a GitOps repository
+
+For a before-and-after, `cub demo gitops export starter <dir>` writes the fleet the way a
+platform team keeps it today: Helm charts for the app teams' services with values per
+environment, Kustomize bases and overlays for the platform stack, one directory per cluster
+for Argo CD's ApplicationSet, and a two-year commit history ending at the scenario's opening
+state. `cub demo gitops verify <dir>` renders every cluster directory as Argo CD would and
+compares it with that cluster's deployment spaces in the org: 29 of 29 the same for the
+starter scenario at its opening state. Design and the four things the repository is shaped to
+show: [docs/gitops-export.md](docs/gitops-export.md). Needs `helm`, `kustomize` and `git` on
+PATH.
+
 ## Docs
 
 - [docs/authoring-scenarios.md](docs/authoring-scenarios.md) — how to write a scenario: schema, component.yaml, templates, plays
 - [docs/DESIGN.md](docs/DESIGN.md) — decisions, the product facts the seeder relies on, the pipeline
 - [docs/DATA-MODEL.md](docs/DATA-MODEL.md) — what gets created: spaces, labels, slugs, facts, queries
 - [docs/ROADMAP.md](docs/ROADMAP.md) — milestone history and follow-ups
+- [docs/gitops-export.md](docs/gitops-export.md) — the fleet as a GitOps repository: layout, how components map, the verify invariant
 
 ## Development
 
