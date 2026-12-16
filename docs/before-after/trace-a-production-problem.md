@@ -296,6 +296,13 @@ each answer is a render and a comparison you have to think to make, and the one 
 override is a fact you have to carry in your head. In ConfigHub the answers are reads, and the
 override is a fact the system holds and enforces.
 
+## Recording
+
+The two `.tape` files beside this page record each side with [vhs](https://github.com/charmbracelet/vhs):
+`trace-a-production-problem.before.tape` in an exported repository (`MERIDIAN_FLEET`, default
+`~/meridian-fleet`) and `trace-a-production-problem.after.tape` against the active cub context,
+which it changes. Join the two clips with `ffmpeg -f concat`.
+
 To put the org back for another run:
 
 ```bash
