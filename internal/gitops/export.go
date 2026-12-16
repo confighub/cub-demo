@@ -42,11 +42,13 @@ func Export(assets fs.FS, b *scenario.Bundle, m *scenario.Model, opts Options) e
 	if err := emptyDir(opts.Dir); err != nil {
 		return err
 	}
+	// The opening state first, whatever is asked for: a scenario that cannot
+	// be exported fails here by name, before any history is written.
+	files, err := Tree(assets, b, m, State{})
+	if err != nil {
+		return err
+	}
 	if !opts.History {
-		files, err := Tree(assets, b, m, State{})
-		if err != nil {
-			return err
-		}
 		if err := writeFiles(opts.Dir, files); err != nil {
 			return err
 		}
