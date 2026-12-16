@@ -22,3 +22,19 @@ perClass:
     - {function: set-env-var, args: ["*", "LOG_LEVEL", "{{.Class.LogLevel}}"], where: "Slug = 'web'"}
 perRegion:
   - {function: set-env-var, args: ["*", "AWS_REGION", "{{.Region.ProviderRegion}}"], where: "Slug = 'web'"}
+# How the component appears in the GitOps rendition (cub demo gitops export):
+# a release of the platform's shared chart, with these app values. The
+# issuer is not named here: storefront takes the chart's default.
+gitops:
+  chart: meridian-service
+  values:
+    name: storefront
+    component: web
+    image: {repository: 'registry.{{.Scenario.Domain}}/storefront/web', tag: '{{.Values.version}}'}
+    ingress: {host: 'shop.{{.Scenario.Domain}}'}
+    config:
+      CATALOG_URL: http://catalog-api-api.catalog-api.svc
+      CART_URL: http://cart-api.cart.svc
+      CHECKOUT_URL: http://checkout-api.checkout.svc
+      FEATURE_RECOMMENDATIONS: "true"
+      CDN_BASE: 'https://cdn.{{.Scenario.Domain}}'

@@ -304,6 +304,10 @@ type ComponentSpec struct {
 	// PerVariant is applied to one named deployment (the cluster's variant of
 	// this component): the local override a story needs on one cluster only.
 	PerVariant map[string][]FunctionCall `yaml:"perVariant"`
+	// Notes say why a cluster has a perVariant override, keyed by cluster: the
+	// change description of the revision that applies it in ConfigHub, and the
+	// commit message and a comment in the GitOps rendition.
+	Notes map[string]string `yaml:"notes"`
 
 	// Protect marks paths as local overrides a merge must not overwrite, per
 	// class: on the class base and on every deployment of that class, because
@@ -314,6 +318,26 @@ type ComponentSpec struct {
 	// container that carry the component's own image. A component without one
 	// cannot be shipped by a play.
 	Release *ReleaseSpec `yaml:"release"`
+
+	// Gitops says how the component appears in the GitOps rendition of the
+	// fleet that "cub demo gitops export" writes: as a release of a Helm chart
+	// with these root values, or as a Kustomize base holding the manifests
+	// (docs/gitops-export.md). A scenario with a component that has neither
+	// cannot be exported.
+	Gitops *GitopsSpec `yaml:"gitops"`
+}
+
+// GitopsSpec is the gitops: section of component.yaml.
+type GitopsSpec struct {
+	// Chart names a chart under manifests/gitops/charts; Values are the
+	// app-level values that reproduce the root base with it. Strings in
+	// Values are templates over the manifest context (.Scenario, .Values,
+	// .Component).
+	Chart  string         `yaml:"chart"`
+	Values map[string]any `yaml:"values"`
+	// Kustomize renders the component as a Kustomize base of its manifests,
+	// with one overlay per class.
+	Kustomize bool `yaml:"kustomize"`
 }
 
 // UnitSpec is one unit of a component.

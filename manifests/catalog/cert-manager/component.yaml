@@ -26,3 +26,6 @@ perClass:
     - {function: set-replicas, args: ["{{.Class.Replicas}}"], where: "Slug IN ('controller', 'webhook', 'cainjector')"}
     - {function: set-string-path, args: ["apps/v1/Deployment", "spec.template.spec.containers.0.resources.limits.cpu", "1000m"], where: "Slug = 'controller'"}
     - {function: set-string-path, args: ["apps/v1/Deployment", "spec.template.spec.containers.0.resources.limits.memory", "1Gi"], where: "Slug = 'controller'"}
+# In the GitOps rendition (cub demo gitops export) the platform stack is a
+# Kustomize base of these manifests with one overlay per class.
+gitops: {kustomize: true}

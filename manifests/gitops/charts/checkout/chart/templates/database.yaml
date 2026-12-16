@@ -1,0 +1,30 @@
+apiVersion: rds.aws.upbound.io/v1beta2
+kind: Instance
+metadata:
+  name: {{ .Values.database.name }}
+  labels:
+    app.kubernetes.io/part-of: checkout
+spec:
+  forProvider:
+    region: {{ .Values.global.region }}
+    engine: postgres
+    engineVersion: "16.4"
+    instanceClass: {{ .Values.database.instanceClass }}
+    allocatedStorage: 50
+    storageType: gp3
+    storageEncrypted: true
+    multiAz: false
+    dbName: checkout
+    username: checkout
+    autoGeneratePassword: true
+    masterUserSecretKmsKeyId: {{ .Values.database.kmsKeyId }}
+    backupRetentionPeriod: 7
+    skipFinalSnapshot: false
+    tags:
+      component: checkout
+      managed-by: platform-team
+  providerConfigRef:
+    name: aws-default
+  writeConnectionSecretToRef:
+    name: {{ .Values.database.name }}-conn
+    namespace: checkout

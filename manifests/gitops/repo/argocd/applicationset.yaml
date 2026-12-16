@@ -1,0 +1,37 @@
+# One Application per clusters/<cluster>/<component> directory, deployed to
+# the cluster registered under that name.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: fleet
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: [[.RepoURL]]
+        revision: main
+        directories:
+          - path: clusters/*/*
+  template:
+    metadata:
+      name: '{{index .path.segments 1}}-{{.path.basename}}'
+      labels:
+        cluster: '{{index .path.segments 1}}'
+        component: '{{.path.basename}}'
+    spec:
+      project: fleet
+      source:
+        repoURL: [[.RepoURL]]
+        targetRevision: main
+        path: '{{.path.path}}'
+      destination:
+        name: '{{index .path.segments 1}}'
+        namespace: '{{.path.basename}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - ServerSideApply=true

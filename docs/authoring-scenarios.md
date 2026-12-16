@@ -1,3 +1,4 @@
+| `gitops.values` in component.yaml | as manifest files: `.Scenario`, `.Component`, `.Values`. |
 # Authoring scenarios
 
 A scenario is the complete definition of one demo: a `scenario.yaml` describing the fictional
@@ -187,6 +188,33 @@ wherever both would work. Functions are the server's vocabulary (`set-replicas`,
 touches within the selected spaces. `perVariant` names no clusters of other scenarios — a
 name that matches nothing is skipped with a note, so a shared component directory works
 across scenarios of different sizes.
+
+A component also says how it appears in the GitOps rendition `cub demo gitops export` writes
+(see `gitops-export.md`): as a release of a chart under `manifests/gitops/charts`, with the app
+values that reproduce its root base, or as a Kustomize base of its manifests. The export
+refuses a scenario with a component that has neither.
+
+```yaml
+gitops:
+  chart: meridian-service       # the chart; its bindings.yaml maps the functions above to values
+  values:                       # app values; strings are templates (.Scenario, .Values, .Component)
+    name: catalog-api
+    image: {repository: 'registry.{{.Scenario.Domain}}/catalog-api/api', tag: '{{.Values.version}}'}
+# or, for the platform stack:
+gitops: {kustomize: true}
+```
+
+A `notes:` map beside `perVariant` says why each cluster override exists. The seeder puts the
+note on the revision that applies the override, and the export makes it the commit message and
+a comment above the patch, so both renditions carry the same history:
+
+```yaml
+perVariant:
+  us-east-prod1:
+    - {function: set-string-path, args: [...], where: "Slug = 'api'"}
+notes:
+  us-east-prod1: "raise the memory limit to 2Gi after INC-2311"
+```
 
 ## Template contexts
 

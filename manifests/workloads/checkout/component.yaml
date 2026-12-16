@@ -24,3 +24,11 @@ perClass:
     - {function: set-string-path, args: ["rds.aws.upbound.io/v1beta2/Instance", "spec.forProvider.instanceClass", "{{.Class.DBClass}}"], where: "Slug = 'checkout-db'"}
 perRegion:
   - {function: set-env-var, args: ["*", "AWS_REGION", "{{.Region.ProviderRegion}}"], where: "Slug IN ('api', 'worker')"}
+# How the component appears in the GitOps rendition (cub demo gitops export):
+# the payments team's own chart, whose Ingress template defaults the issuer.
+gitops:
+  chart: checkout
+  values:
+    image: {registry: 'registry.{{.Scenario.Domain}}/checkout', tag: '{{.Values.version}}'}
+    ingress: {host: 'checkout.{{.Scenario.Domain}}'}
+    database: {name: checkout-db, kmsKeyId: 'alias/{{.Scenario.Name}}-rds'}

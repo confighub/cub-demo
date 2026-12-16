@@ -63,11 +63,12 @@ func (s *Seeder) Teardown(force, keepDefinition bool) error {
 		err := forEach(s, batch, func(sp *goclient.Space) error {
 			err := s.Client.DeleteSpace(sp.SpaceID, force)
 			// Change-order start/end tags gate deletion (server behavior since
-			// 2026-09; any story-seeded base trips it). The tags are the
-			// demo's own, so this one gate is passed with force rather than
-			// making every teardown of a scenario with stories a two-step.
-			if err != nil && !force && strings.Contains(err.Error(), "revisions tagged") {
-				fmt.Fprintf(s.Out, "  %s: revisions tagged by the demo's change orders; deleting with force\n", sp.Slug)
+			// 2026-09; any story-seeded base trips it, and since late 2026 the
+			// server reports it as units with delete gates). The gates are the
+			// demo's own, so they are passed with force rather than making
+			// every teardown of a scenario with stories a two-step.
+			if err != nil && !force && (strings.Contains(err.Error(), "revisions tagged") || strings.Contains(err.Error(), "delete gates")) {
+				fmt.Fprintf(s.Out, "  %s: gated by the demo's change orders; deleting with force\n", sp.Slug)
 				err = s.Client.DeleteSpace(sp.SpaceID, true)
 			}
 			if err != nil {

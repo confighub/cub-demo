@@ -36,7 +36,7 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: 4.1.0-conn
+                  name: checkout-db-conn
                   key: endpoint
           readinessProbe:
             httpGet:

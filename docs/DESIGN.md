@@ -57,6 +57,9 @@ Nothing is provisioned. Clusters are ConfigHub Targets; deployments are publishe
   deployments, gated released+healthy on the class before. Only one artifact stage, the
   deployment gating intact, and the shape may well survive the eventual multi-level
   specification. (Jesper's call, 2026-08-31.)
+- **The GitOps rendition is generated from the same scenario** and checked against the org,
+  never written by hand: `cub demo gitops export` and `verify`, `gitops-export.md`. A
+  before-and-after is only convincing when the before is provably the same fleet.
 
 ## Product facts the design rests on
 

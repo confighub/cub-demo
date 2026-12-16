@@ -1,0 +1,14 @@
+# How the ConfigHub functions a component's component.yaml applies per class,
+# region and cluster map onto this chart's values, for "cub demo gitops
+# export". A call is matched on its function name and leading arguments; its
+# last argument is the value the key takes. "as" converts the value (int, or
+# image-tag for the ":tag" form set-image-reference takes).
+bindings:
+  - {function: set-replicas, key: replicaCount, as: int}
+  - {function: set-env-var, args: ["*", "LOG_LEVEL"], key: logLevel}
+  - {function: set-env-var, args: ["*", "AWS_REGION"], key: global.region}
+  - {function: set-string-path, args: ["apps/v1/Deployment", "spec.template.spec.containers.0.resources.limits.cpu"], key: resources.limits.cpu}
+  - {function: set-string-path, args: ["apps/v1/Deployment", "spec.template.spec.containers.0.resources.limits.memory"], key: resources.limits.memory}
+  - {function: set-string-path, args: ["rds.aws.upbound.io/v1beta2/Instance", "spec.forProvider.instanceClass"], key: database.instanceClass}
+  - {function: set-string-path, args: ["rds.aws.upbound.io/v1beta2/Instance", "spec.forProvider.region"], key: global.region}
+  - {function: set-image-reference, key: image.tag, as: image-tag}

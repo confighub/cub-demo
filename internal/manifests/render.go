@@ -24,17 +24,23 @@ type Context struct {
 
 // RenderUnit renders one unit's manifest file from the component's directory.
 func RenderUnit(b *scenario.Bundle, component string, unit scenario.UnitSpec) ([]byte, error) {
+	return RenderUnitWith(b, component, unit, b.Specs[component].Values)
+}
+
+// RenderUnitWith renders a unit with the given values in place of the
+// component's own, which is how the GitOps export renders a component as it
+// stood at an earlier version.
+func RenderUnitWith(b *scenario.Bundle, component string, unit scenario.UnitSpec, values map[string]string) ([]byte, error) {
 	raw, err := b.Open(component, unit.File)
 	if err != nil {
 		return nil, fmt.Errorf("unit %s: %w", unit.Slug, err)
 	}
-	spec := b.Specs[component]
 	tmpl, err := template.New(unit.File).Option("missingkey=error").Parse(string(raw))
 	if err != nil {
 		return nil, fmt.Errorf("unit %s: %w", unit.Slug, err)
 	}
 	var out bytes.Buffer
-	err = tmpl.Execute(&out, Context{Scenario: b.Scenario, Component: component, Values: spec.Values})
+	err = tmpl.Execute(&out, Context{Scenario: b.Scenario, Component: component, Values: values})
 	if err != nil {
 		return nil, fmt.Errorf("unit %s: %w", unit.Slug, err)
 	}
