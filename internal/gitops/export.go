@@ -200,10 +200,7 @@ func steps(m *scenario.Model) []step {
 	var overrides []string
 	for _, cm := range all {
 		for _, cluster := range sortedKeys(cm.Spec.PerVariant) {
-			note := ""
-			if cm.Spec.Gitops != nil {
-				note = cm.Spec.Gitops.Notes[cluster]
-			}
+			note := cm.Spec.Notes[cluster]
 			if note == "" {
 				note = "cluster-specific override"
 			}

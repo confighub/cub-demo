@@ -14,6 +14,8 @@ release: {unit: api, container: api}
 perVariant:
   us-east-prod1:
     - {function: set-string-path, args: ["apps/v1/Deployment", "spec.template.spec.containers.0.resources.limits.memory", "2Gi"], where: "Slug = 'api'"}
+notes:
+  us-east-prod1: "raise the memory limit to 2Gi: OOMKilled under peak traffic (INC-2311)"
 protect:
   prod:
     - {unit: api, variants: [us-east-prod1], paths: ["apps/v1/Deployment:catalog-api/catalog-api-api:spec.template.spec.containers.?name=api.resources.limits.memory"]}
@@ -59,5 +61,3 @@ gitops:
       CACHE_TTL_SECONDS: "300"
       IMAGE_BASE: 'https://cdn.{{.Scenario.Domain}}/products'
     database: {enabled: true, name: catalog-db, kmsKeyId: 'alias/{{.Scenario.Name}}-rds'}
-  notes:
-    us-east-prod1: "raise the memory limit to 2Gi: OOMKilled under peak traffic (INC-2311)"

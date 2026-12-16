@@ -304,6 +304,10 @@ type ComponentSpec struct {
 	// PerVariant is applied to one named deployment (the cluster's variant of
 	// this component): the local override a story needs on one cluster only.
 	PerVariant map[string][]FunctionCall `yaml:"perVariant"`
+	// Notes say why a cluster has a perVariant override, keyed by cluster: the
+	// change description of the revision that applies it in ConfigHub, and the
+	// commit message and a comment in the GitOps rendition.
+	Notes map[string]string `yaml:"notes"`
 
 	// Protect marks paths as local overrides a merge must not overwrite, per
 	// class: on the class base and on every deployment of that class, because
@@ -334,9 +338,6 @@ type GitopsSpec struct {
 	// Kustomize renders the component as a Kustomize base of its manifests,
 	// with one overlay per class.
 	Kustomize bool `yaml:"kustomize"`
-	// Notes explain a cluster's perVariant override in the export: the
-	// commit message that introduces it and a comment beside the patch.
-	Notes map[string]string `yaml:"notes"`
 }
 
 // UnitSpec is one unit of a component.

@@ -200,10 +200,20 @@ gitops:
   values:                       # app values; strings are templates (.Scenario, .Values, .Component)
     name: catalog-api
     image: {repository: 'registry.{{.Scenario.Domain}}/catalog-api/api', tag: '{{.Values.version}}'}
-  notes:                        # why a perVariant override exists: its commit message in the history
-    us-east-prod1: "raise the memory limit to 2Gi after INC-2311"
 # or, for the platform stack:
 gitops: {kustomize: true}
+```
+
+A `notes:` map beside `perVariant` says why each cluster override exists. The seeder puts the
+note on the revision that applies the override, and the export makes it the commit message and
+a comment above the patch, so both renditions carry the same history:
+
+```yaml
+perVariant:
+  us-east-prod1:
+    - {function: set-string-path, args: [...], where: "Slug = 'api'"}
+notes:
+  us-east-prod1: "raise the memory limit to 2Gi after INC-2311"
 ```
 
 ## Template contexts

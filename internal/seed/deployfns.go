@@ -137,6 +137,9 @@ func (s *Seeder) deploymentFunctions(cm *scenario.ComponentModel) error {
 		where := fmt.Sprintf("%s AND Labels.Cluster = '%s'", base, v)
 		ctx := manifests.ArgContext{Scenario: s.Model.Scenario, Class: classByName[d.Class], Region: regionByName[d.Cluster.Region], Cluster: d.Cluster}
 		desc := fmt.Sprintf("%s settings for %s", v, cm.Name)
+		if note := cm.Spec.Notes[v]; note != "" {
+			desc = fmt.Sprintf("%s on %s: %s", cm.Name, v, note)
+		}
 		if err := run(where, cm.Spec.PerVariant[v], ctx, desc); err != nil {
 			return fmt.Errorf("variant %s: %w", v, err)
 		}

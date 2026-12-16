@@ -378,7 +378,7 @@ func (t *tree) variantNote(cm *scenario.ComponentModel, d *scenario.Deployment) 
 	if t.st.NoVariants || len(cm.Spec.PerVariant[d.Cluster.Name]) == 0 {
 		return ""
 	}
-	note := cm.Spec.Gitops.Notes[d.Cluster.Name]
+	note := cm.Spec.Notes[d.Cluster.Name]
 	if note == "" {
 		return "# Cluster-specific override; see the patch.\n"
 	}
