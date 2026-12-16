@@ -91,10 +91,14 @@ A component says which it is in `component.yaml`:
 gitops:
   chart: meridian-service        # a chart under manifests/gitops/charts
   values: {...}                  # app values; strings are templates over .Scenario, .Values, .Component
-  notes: {us-east-prod1: "..."}  # why a perVariant override exists: the commit message and a comment
 # or
 gitops: {kustomize: true}
 ```
+
+The component's `notes:` map (beside `perVariant`, see `authoring-scenarios.md`) gives each
+cluster override its reason. The export writes it as the commit message that introduces the
+override and as a comment above the patch; the seeder puts the same text on the revision in
+ConfigHub.
 
 A chart directory holds the chart (`chart/`) and `bindings.yaml`, which says which value each
 function the scenarios use sets, matched on the function name and its leading arguments:
@@ -127,6 +131,13 @@ export. Authors are the owning teams. The last commit is the opening state, byte
 `--no-history` writes. The history is there for the trace-back story (`git log -S`, `git
 blame`) and to make the repository read as two years old; its dates are relative to the
 export time and its intermediate versions are counted back from the scenario's.
+
+## Walkthroughs
+
+Each page under `docs/before-after/` takes one question a platform team gets and answers it
+in the repository and in the org, with the real commands and their real output:
+
+- [trace-a-production-problem.md](before-after/trace-a-production-problem.md): an OOMKilled pod on one prod cluster, traced to its memory limit, to the one cluster that already differs and why, and to the fix and its blast radius.
 
 ## What it is not
 

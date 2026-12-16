@@ -110,6 +110,7 @@ PATH.
 - [docs/DATA-MODEL.md](docs/DATA-MODEL.md) — what gets created: spaces, labels, slugs, facts, queries
 - [docs/ROADMAP.md](docs/ROADMAP.md) — milestone history and follow-ups
 - [docs/gitops-export.md](docs/gitops-export.md) — the fleet as a GitOps repository: layout, how components map, the verify invariant
+- [docs/before-after/trace-a-production-problem.md](docs/before-after/trace-a-production-problem.md) — the same OOM traced to its fix in the repository and in ConfigHub, with real output
 
 ## Development
 
