@@ -453,6 +453,14 @@ func (spec *ComponentSpec) validate(c Component) error {
 		}
 		seen[e.Name] = true
 	}
+	if g := spec.Gitops; g != nil {
+		if (g.Chart == "") == !g.Kustomize {
+			return fmt.Errorf("gitops: name a chart or set kustomize: true, not both or neither")
+		}
+		if g.Kustomize && len(g.Values) > 0 {
+			return fmt.Errorf("gitops: values belong to a chart, not a kustomize base")
+		}
+	}
 	return nil
 }
 

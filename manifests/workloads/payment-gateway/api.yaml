@@ -36,7 +36,7 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: 7.0.4-conn
+                  name: gateway-db-conn
                   key: endpoint
           readinessProbe:
             httpGet:

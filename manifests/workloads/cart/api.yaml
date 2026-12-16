@@ -33,11 +33,6 @@ spec:
               value: debug
             - name: AWS_REGION
               value: us-east-1
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: 2.9.1-conn
-                  key: endpoint
           readinessProbe:
             httpGet:
               path: /healthz
