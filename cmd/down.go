@@ -21,7 +21,11 @@ func newDownCmd() *cobra.Command {
 links, releases and targets go with their spaces), and the Component entities
 carrying the same label. Only entities carrying the label are touched. The installed definition (the <name>-scenario
 space) is kept, so "cub demo up" can re-create the dataset; "cub demo
-uninstall" removes the definition too.`,
+uninstall" removes the definition too.
+
+A demo cluster has nothing deployed to it, so the Released delete gate a
+release puts on each unit it deploys is taken off the demo's units first. Any
+other delete gate refuses the delete of its space; --force overrides it.`,
 		Args:              cobra.NoArgs,
 		PersistentPreRunE: ensureClient,
 		RunE: func(cmd *cobra.Command, _ []string) error {

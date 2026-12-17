@@ -20,6 +20,11 @@ func (s *Seeder) Teardown(force, keepDefinition bool) error {
 	if err := s.loadIndex(); err != nil {
 		return err
 	}
+	if !force {
+		if err := s.removeReleasedDeleteGates(); err != nil {
+			return err
+		}
+	}
 	claimed := map[string]bool{}
 	defSlug := s.Model.Scenario.Name + "-scenario"
 	if keepDefinition {
@@ -88,6 +93,31 @@ func (s *Seeder) Teardown(force, keepDefinition bool) error {
 	}
 	if len(leftovers) > 0 {
 		return fmt.Errorf("%d spaces carry the demo label but none of its layer/role labels; not deleting them: %v", len(leftovers), leftovers)
+	}
+	return nil
+}
+
+// releasedDeleteGate is the Delete Gate the server puts on each Unit a Release
+// deploys, and takes off once a Release bundles the Unit empty.
+const releasedDeleteGate = "Released"
+
+// removeReleasedDeleteGates takes the Released gate off the demo's Units, so
+// that a recursive delete of their spaces is not refused by it. The gate keeps
+// a Unit whose resources a Release deploys from being deleted, and the
+// documented way past it is to empty the Unit and release it, which takes the
+// resources off the cluster. A demo cluster is a Target with nothing behind
+// it, so there is nothing to take off, and removing the gate is the other
+// documented way. Any other Delete Gate, such as one a person added while
+// exploring the demo, still refuses the delete unless --force is given.
+func (s *Seeder) removeReleasedDeleteGates() error {
+	where := fmt.Sprintf("Space.%s AND DeleteGates.%s = true", demoWhere(s.Model), releasedDeleteGate)
+	if s.DryRun {
+		fmt.Fprintf(s.Out, "  would remove the %s delete gate from the demo's units\n", releasedDeleteGate)
+		return nil
+	}
+	patch := []byte(fmt.Sprintf(`{"DeleteGates":{%q:null}}`, releasedDeleteGate))
+	if err := s.Client.BulkPatchUnits(where, patch); err != nil {
+		return fmt.Errorf("removing the %s delete gate from the demo's units: %w", releasedDeleteGate, err)
 	}
 	return nil
 }
