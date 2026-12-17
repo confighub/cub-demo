@@ -88,10 +88,9 @@ func (s *Seeder) deployments() error {
 			variantLabels := "Variant=" + strings.Join(group, "|")
 			pattern := componentVariantPattern
 			allow := "true"
-			patch, _ := json.Marshal(map[string]any{"Annotations": map[string]string{"UpstreamSpaceID": base.SpaceID.String()}})
 			responses, err := s.Client.BulkCreateSpaces(&goclient.BulkCreateSpacesParams{
 				Where: &where, VariantLabels: &variantLabels, NamePattern: &pattern, AllowExists: &allow,
-			}, patch)
+			}, noPatch)
 			if err != nil {
 				return fmt.Errorf("%s %s spaces: %w", p.cm.Name, p.cb.Class, err)
 			}

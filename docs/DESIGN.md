@@ -76,19 +76,17 @@ Its variants are the Spaces naming it with `ComponentID`; each is named by its `
 and a variant with no target is a base. Slug convention `<component>-<variant>`. Spaces are
 selected by component with `ComponentID = '<id>'` or `Component.Slug = '<slug>'`; a unit has no
 component of its own, so unit queries use `Space.ComponentID` or the `Component` unit label the
-tool adds. The upstream relation is the `UpstreamSpaceID` annotation on the Space plus
-`UpgradeUnit` links and clone lineage on the units, all created by the server when a Space and
-its units are bulk-cloned. The tree must be a tree.
+tool adds. The upstream relation is the Space's `UpstreamSpaceID` plus `UpgradeUnit` links and
+clone lineage on the units, all set by the server when a Space and its units are bulk-cloned. The tree must be a tree.
 
 **`cub variant create` is three API calls** (`public/cmd/cub/variant_create.go`):
 `BulkCreateSpaces` selecting the upstream Space with `VariantLabels` and `NamePattern`
-`template:{{.Component.Slug}}-{{.Labels.Variant}}` and a patch carrying `UpstreamSpaceID` (the
-clone inherits the upstream's `ComponentID`);
+`template:{{.Component.Slug}}-{{.Labels.Variant}}` (the clone inherits the upstream's
+`ComponentID`, and records the upstream as its `UpstreamSpaceID`);
 `PatchSpace` setting `ReleaseTargetID`; `BulkCreateUnits` selecting the upstream Space's units
 with `WhereSpace` naming the new Space. Two server behaviours let this fan out: `VariantLabels`
-accepts `Key=v1|v2|v3` and produces the cross product (`internal/views/bulk_handlers.go`), and a
-bulk unit clone whose patch carries no `TargetID` takes its **destination Space's
-`ReleaseTargetID`** (`bulk_handlers.go`, `internal/views/unit.go`). So one `BulkCreateSpaces`
+accepts `Key=v1|v2|v3` and produces the cross product, and a bulk unit clone whose patch carries
+no `TargetID` takes its **destination Space's `ReleaseTargetID`**. So one `BulkCreateSpaces`
 creates every deployment Space of a (component, class), and one `BulkCreateUnits` with a
 `WhereSpace` over them clones the class base into all of them with the right targets.
 
