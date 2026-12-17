@@ -28,6 +28,11 @@ const fnsMarker = "confighub.com/demo-functions"
 // "cub variant create" so the trees read identically.
 const componentVariantPattern = "template:{{.Component.Slug}}-{{.Labels.Variant}}"
 
+// noPatch is the merge patch that changes nothing in a clone. A Space clone
+// records the Space it was cloned from as its UpstreamSpaceID, so the variant
+// clones need no patch of their own.
+var noPatch = []byte("null")
+
 // bases builds each component's root base (units rendered from the manifest
 // files) and its class bases (server-side clones of the root, class policy
 // applied by functions). A component whose manifest files are not authored yet
@@ -157,8 +162,7 @@ func (s *Seeder) componentBases(cm *scenario.ComponentModel) (bool, error) {
 	}
 
 	// Class bases: one bulk clone of the root per class, stamping the class
-	// labels and the upstream annotation the same way "cub variant create"
-	// does.
+	// labels the same way "cub variant create" does.
 	for _, cb := range cm.ClassBases {
 		if s.space(cb.Space) != nil {
 			continue
@@ -167,10 +171,9 @@ func (s *Seeder) componentBases(cm *scenario.ComponentModel) (bool, error) {
 		variantLabels := fmt.Sprintf("Variant=%s,Stage=%s,Environment=%s,Role=base", cb.Class, cb.Class, cb.Class)
 		pattern := componentVariantPattern
 		allow := "true"
-		patch, _ := json.Marshal(map[string]any{"Annotations": map[string]string{"UpstreamSpaceID": root.SpaceID.String()}})
 		responses, err := s.Client.BulkCreateSpaces(&goclient.BulkCreateSpacesParams{
 			Where: &where, VariantLabels: &variantLabels, NamePattern: &pattern, AllowExists: &allow,
-		}, patch)
+		}, noPatch)
 		if err != nil {
 			return false, fmt.Errorf("class base %s: %w", cb.Space, err)
 		}
